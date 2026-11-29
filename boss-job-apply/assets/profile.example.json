@@ -68,7 +68,7 @@
     "distribution_note": "当日各方向沟通份数的分布/占比属于本人实战统计，只写进本地 profile.json 或复盘小结，不固化到技能模板；按本人简历可覆盖范围调整。"
   },
   "pacing": {
-    "_help": "拟人操作节奏配置，规则说明见 references/pacing.md。所有等待从区间内随机取值，禁止固定毫秒常量、禁止并发与瞬移滚动。档位 mode 决定整体速度：conservative=每小时 12 条（新账号或近期被验证过）、standard=每小时 20 条（稳定账号，默认）、active=每小时 30 条（长期无验证且急需放量）。档位已给定会话时长、休息、打招呼间隙与每小时上限；下方同名字段若显式填写则覆盖档位。数值越保守越安全，宁可当日不达标，也不要顶着验证继续跑。",
+    "_help": "拟人操作节奏配置，规则说明见 references/pacing.md。所有等待从区间内随机取值，禁止固定毫秒常量、禁止并发与瞬移滚动。档位 mode 决定整体速度：conservative=每小时 18 条（新账号或近期被验证过）、standard=每小时 25 条（稳定账号，默认）、active=每小时 35 条（长期无验证且急需放量）。打招呼前/后与两条之间间隙统一为 5–10 秒；档位已给定会话时长、休息与每小时上限；下方同名字段若显式填写则覆盖档位。数值越保守越安全，宁可当日不达标，也不要顶着验证继续跑。",
     "enabled": true,
     "mode": "standard",
     "action_ranges": {
@@ -78,8 +78,8 @@
       "page_turn": [3.0, 8.0],
       "open_detail": [2.0, 5.0],
       "read_jd": [8.0, 20.0],
-      "greet_pre": [3.0, 7.0],
-      "greet_post": [4.0, 10.0],
+      "greet_pre": [5.0, 10.0],
+      "greet_post": [5.0, 10.0],
       "hover_pre_click": [0.5, 1.5],
       "click_post": [1.0, 2.5],
       "back_to_list": [2.0, 5.0],
@@ -91,7 +91,7 @@
     "cards_review_per_greet": 3,
     "page_turn_probability": 0.35,
     "daily_hard_cap": 100,
-    "presets_note": "档位预估：conservative 约 12–14 条/时（新号、近期被验证、或刚解封）；standard 约 20–23 条/时（默认，30 条约 1.5 小时、100 条约 5–6 小时）；active 约 30–32 条/时（仅长期无验证时用）。用 scripts/pacing_plan.py --mode 可临时切档看耗时。",
+    "presets_note": "档位预估（受每小时上限兜底）：conservative 约 18 条/时（新号、近期被验证、或刚解封）；standard 约 25 条/时（默认）；active 约 35 条/时（仅长期无验证时用）。招呼前/后与两条之间间隙统一 5–10 秒，JD 阅读仍保留 8–20 秒。用 scripts/pacing_plan.py --mode 可临时切档看耗时。",
     "ramp_up_note": "首次使用或近期被验证过的账号：先 conservative 跑 3 天（约 15 → 25 → 40 条/日），无验证再切 standard；切档后前 20 条放慢观察，不要当天直接冲满 daily_goal。"
   },
   "risk_guard": {

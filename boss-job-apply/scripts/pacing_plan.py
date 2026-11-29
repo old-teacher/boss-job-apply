@@ -26,18 +26,18 @@ DEFAULT_RANGES = {
     "page_turn": (3.0, 8.0),
     "open_detail": (2.0, 5.0),
     "read_jd": (8.0, 20.0),
-    "greet_pre": (3.0, 7.0),
-    "greet_post": (4.0, 10.0),
+    "greet_pre": (5.0, 10.0),
+    "greet_post": (5.0, 10.0),
     "hover_pre_click": (0.5, 1.5),
     "click_post": (1.0, 2.5),
     "back_to_list": (2.0, 5.0),
-    "between_greets": (120.0, 300.0),
+    "between_greets": (5.0, 10.0),
     "keyword_switch": (10.0, 30.0),
 }
 DEFAULT_PACING = {
-    "session_minutes": [20, 30],
-    "rest_minutes": [8, 15],
-    "hourly_greet_cap": 12,
+    "session_minutes": [25, 35],
+    "rest_minutes": [6, 10],
+    "hourly_greet_cap": 18,
     "active_hours": "09:00-21:30",
     "cards_review_per_greet": 3,
     "page_turn_probability": 0.35,
@@ -46,22 +46,22 @@ DEFAULT_PACING = {
 # 档位预设：保守档用于新账号/近期被验证过；标准档用于稳定账号；进取档仅在长期无验证时启用。
 PRESETS = {
     "conservative": {
-        "between_greets": [120.0, 300.0],
-        "hourly_greet_cap": 12,
-        "session_minutes": [20, 30],
-        "rest_minutes": [8, 15],
+        "between_greets": [5.0, 10.0],
+        "hourly_greet_cap": 18,
+        "session_minutes": [25, 35],
+        "rest_minutes": [6, 10],
     },
     "standard": {
-        "between_greets": [60.0, 150.0],
-        "hourly_greet_cap": 20,
-        "session_minutes": [25, 35],
-        "rest_minutes": [6, 12],
+        "between_greets": [5.0, 10.0],
+        "hourly_greet_cap": 25,
+        "session_minutes": [30, 40],
+        "rest_minutes": [5, 8],
     },
     "active": {
-        "between_greets": [40.0, 90.0],
-        "hourly_greet_cap": 30,
+        "between_greets": [5.0, 10.0],
+        "hourly_greet_cap": 35,
         "session_minutes": [35, 45],
-        "rest_minutes": [5, 10],
+        "rest_minutes": [4, 6],
     },
 }
 
@@ -117,7 +117,7 @@ def estimate_per_hour(pacing, ranges):
     cards = max(1, int(pacing.get("cards_review_per_greet", 3) or 3))
     cycle += cards * (sum(ranges["card_read"]) / 2.0 + sum(ranges["scroll"]) / 2.0)
     cycle += float(pacing.get("page_turn_probability", 0.35) or 0) * sum(ranges["page_turn"]) / 2.0
-    cycle += sum(ranges.get("between_greets", (120.0, 300.0))) / 2.0
+    cycle += sum(ranges.get("between_greets", (5.0, 10.0))) / 2.0
     return round(3600.0 / cycle, 1) if cycle else 0.0
 
 
