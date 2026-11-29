@@ -41,18 +41,21 @@ def main():
         print("ledger initialized:", a.ledger)
         return
 
-    done = {x["eid"] for x in d["applied"]} | {x["eid"] for x in d["skipped"]}
+    # 2026-11-29 口径：greet_done 仅已投（招呼去重）；recorded 合并 skipped 只用于台账写入防重复记账，
+    # skipped 历史记录不作为候选排除理由。
+    greet_done = {x["eid"] for x in d["applied"]}
+    recorded = greet_done | {x["eid"] for x in d["skipped"]}
 
     if a.cmd == "status":
         print(json.dumps({"applied": len(d["applied"]), "skipped": len(d["skipped"]),
-                          "total": len(done)}, ensure_ascii=False))
+                          "total": len(recorded)}, ensure_ascii=False))
         return
 
     if a.cmd == "done":
-        print(json.dumps(sorted(done), ensure_ascii=False))
+        print(json.dumps(sorted(greet_done), ensure_ascii=False))
         return
 
-    if a.eid in done:
+    if a.eid in recorded:
         print(f"already recorded: {a.eid[:12]}")
         return
 

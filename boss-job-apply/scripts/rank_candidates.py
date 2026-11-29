@@ -2,7 +2,7 @@
 """候选池去重 + 标题/薪资预筛 + 打分排序，输出 ranked.json 与可选 batch.json。
 
 输入 candidates.json: [{"eid","text","company","title","salary","active","url"}, ...]
-profile.json 见 assets/profile.example.json；ledger.json 为台账（可选，用于去重）。
+profile.json 见 assets/profile.example.json；ledger.json 为台账（可选，仅用于已投招呼去重，skipped 历史记录不排除候选）。
 打分词表与权重读 profile.json 的 scoring.bonus / scoring.penalty；未配置时用内置默认启发式。
 
 用法:
@@ -73,8 +73,9 @@ def main():
 
     profile = load_json(a.profile, {})
     ledger = load_json(a.ledger, {"applied": [], "skipped": []})
-    done = {x["eid"] for x in ledger.get("applied", [])} | \
-           {x["eid"] for x in ledger.get("skipped", [])}
+    # 2026-11-29 口径：仅「招呼去重」——已投（applied / 页面继续沟通）的 eid 跳过重复招呼；
+    # skipped 等历史记录不作为列表层/候选池排除理由，候选照常进详情复核。
+    done = {x["eid"] for x in ledger.get("applied", [])}
 
     band = profile.get("expectation", {}).get("salary_band", {"lo": 18, "hi": 25})
     excl_title = profile.get("expectation", {}).get("exclusion_keywords_title", [])

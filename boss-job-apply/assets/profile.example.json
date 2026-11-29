@@ -57,7 +57,7 @@
     }
   },
   "search_loop": {
-    "_help": "关键词轮转采集与当日目标控制规则。选词与顺序以 expectation.positions 为准，只列本人简历技术栈可覆盖的方向；每个关键词都必须全量采集到底、翻遍全部页，采完并走完复核投递闭环后再换下一个；每个候选岗位都要走详情复核→三分类→（apply）打招呼闭环；当日 applied 达到 meta.daily_goal 即停止继续检索。",
+    "_help": "关键词轮转采集与当日目标控制规则。选词与顺序以 expectation.positions 为准，只列本人简历技术栈可覆盖的方向；每个关键词都必须全量采集到底、翻遍全部页，采完并走完复核投递闭环后再换下一个；每个候选岗位都要走详情复核→三分类→（apply）打招呼闭环；当日 applied 达到 meta.daily_goal 即停止继续检索。列表层排除只看硬排除清单与卡片当场可见信号（猎头/代招角标、标题、可读薪资、可见地点/栈/角色、活跃标签），不用历史库或当日流水旧记录排除候选；去重仅针对已打招呼（继续沟通）岗位，避免重复招呼。",
     "rotate_positions_in_order": true,
     "collect_all_before_next": true,
     "scroll_until_no_new_cards": true,
@@ -68,7 +68,7 @@
     "distribution_note": "当日各方向沟通份数的分布/占比属于本人实战统计，只写进本地 profile.json 或复盘小结，不固化到技能模板；按本人简历可覆盖范围调整。"
   },
   "pacing": {
-    "_help": "拟人操作节奏配置，规则说明见 references/pacing.md。所有等待从区间内随机取值，禁止固定毫秒常量、禁止并发与瞬移滚动。档位 mode 决定整体速度：conservative=每小时 18 条（新账号或近期被验证过）、standard=每小时 25 条（稳定账号，默认）、active=每小时 35 条（长期无验证且急需放量）。打招呼前/后与两条之间间隙统一为 5–10 秒；档位已给定会话时长、休息与每小时上限；下方同名字段若显式填写则覆盖档位。数值越保守越安全，宁可当日不达标，也不要顶着验证继续跑。",
+    "_help": "拟人操作节奏配置，规则说明见 references/pacing.md。所有等待从区间内随机取值，禁止固定毫秒常量、禁止并发与瞬移滚动。档位 mode 决定整体速度：conservative=每小时 18 条（新账号或近期被验证过）、standard=每小时 25 条（稳定账号，默认）、active=每小时 35 条（长期无验证且急需放量）。打招呼前/后与两条之间间隙统一为 2.5–5 秒（2026-11-29 压缩一倍）；JD 阅读仍保留 8–20 秒；档位已给定会话时长、休息与每小时上限；下方同名字段若显式填写则覆盖档位。数值越保守越安全，宁可当日不达标，也不要顶着验证继续跑。",
     "enabled": true,
     "mode": "standard",
     "action_ranges": {
@@ -78,8 +78,8 @@
       "page_turn": [3.0, 8.0],
       "open_detail": [2.0, 5.0],
       "read_jd": [8.0, 20.0],
-      "greet_pre": [5.0, 10.0],
-      "greet_post": [5.0, 10.0],
+      "greet_pre": [2.5, 5.0],
+      "greet_post": [2.5, 5.0],
       "hover_pre_click": [0.5, 1.5],
       "click_post": [1.0, 2.5],
       "back_to_list": [2.0, 5.0],
@@ -103,6 +103,11 @@
     "never_bypass_verification": true,
     "no_parallel_tabs": true,
     "no_unsupported_api": true,
+    "no_backend_api_call": true,
+    "evaluate_readonly_dom": true,
+    "real_mouse_hover_click": true,
+    "list_detail_roundtrip": true,
+    "greet_only_dedup": true,
     "log_file": "risk_events.jsonl",
     "count_state": "触发计数写入台账状态（verify_count / circuit_broken），按自然日计数、每日启动先清零；终止标志为 true 时当日流程在入口即终止",
     "first_trigger_action": "第一次触发：停止全部自动导航/采集/招呼，不刷新验证页、不换 IP/UA/账号、不绕过；交本人接管，冷却 cooldown_minutes 后经确认降速恢复",
