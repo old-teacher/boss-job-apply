@@ -27,7 +27,6 @@ selections.json 示例（只填需要回填的字段，其余保留模板占位�
       "daily_goal": 100,
       "search_filters": {
         "city": {"label": "杭州", "url_param": "city=101210100"},
-        "salary": {"label": "10-20K", "url_param": "salary=405", "range": [10, 20]},
         "job_type": {"label": "全职", "url_param": "jobType=1901"},
         "experience": {"label": ["3-5年", "5-10年"], "url_param": "experience=105,106"},
         "degree": {"label": ["大专", "本科"], "url_param": "degree=202,203"},
@@ -152,7 +151,7 @@ def merge_selections(profile, selections):
         put("profile.secondary_stack", selections["secondary_stack"])
 
     filters = selections.get("search_filters") or {}
-    for key in ("city", "salary", "job_type", "experience", "degree", "scale"):
+    for key in ("city", "job_type", "experience", "degree", "scale"):
         if filters.get(key) is not None:
             existing = profile.setdefault("expectation", {}).setdefault("search_filters", {})
             existing[key] = copy.deepcopy(filters[key])
