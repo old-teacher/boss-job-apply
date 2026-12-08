@@ -68,9 +68,9 @@
     "distribution_note": "当日各方向沟通份数的分布/占比属于本人实战统计，只写进本地 profile.json 或复盘小结，不固化到技能模板；按本人简历可覆盖范围调整。"
   },
   "pacing": {
-    "_help": "拟人操作节奏配置，规则说明见 references/pacing.md。所有等待从区间内随机取值，禁止固定毫秒常量、禁止并发与瞬移滚动。档位 mode 决定整体速度：conservative=每小时 18 条（新账号或近期被验证过）、standard=每小时 25 条（稳定账号，默认）、active=每小时 35 条（长期无验证且急需放量）。打招呼前/后与两条之间间隙统一为 2.5–5 秒（2026-11-29 压缩一倍）；JD 阅读仍保留 8–20 秒；档位已给定会话时长、休息与每小时上限；下方同名字段若显式填写则覆盖档位。数值越保守越安全，宁可当日不达标，也不要顶着验证继续跑。",
+    "_help": "采集节奏配置（v1.8.0 只筛选模式，程序不发送任何消息）。规则说明见 references/pacing.md。所有等待从区间内随机取值，禁止固定毫秒常量、禁止并发与瞬移滚动。原「档位 mode、每小时招呼上限、招呼间隙」随自动投递一并废止；现在只保留采集侧：JD 阅读 8–20 秒、连续操作 40–60 分钟休息 5–15 分钟、时段窗口 09:00–21:30。节奏参数不影响筛选口径。",
     "enabled": true,
-    "mode": "standard",
+    "screen_only": true,
     "action_ranges": {
       "search_input": [1.5, 4.0],
       "scroll": [0.8, 2.5],
@@ -78,25 +78,21 @@
       "page_turn": [3.0, 8.0],
       "open_detail": [2.0, 5.0],
       "read_jd": [8.0, 20.0],
-      "greet_pre": [2.5, 5.0],
-      "greet_post": [2.5, 5.0],
       "hover_pre_click": [0.5, 1.5],
       "click_post": [1.0, 2.5],
       "back_to_list": [2.0, 5.0],
       "keyword_switch": [10.0, 30.0],
-      "detail_interval": [4.0, 8.0],
-      "batch_rest": [120.0, 180.0]
+      "detail_interval": [4.0, 8.0]
     },
     "active_hours": "09:00-21:30",
-    "cards_review_per_greet": 3,
     "page_turn_probability": 0.35,
     "daily_hard_cap": 100,
-    "presets_note": "档位预估（受每小时上限兜底）：conservative 约 18 条/时（新号、近期被验证、或刚解封）；standard 约 25 条/时（默认）；active 约 35 条/时（仅长期无验证时用）。招呼前/后与两条之间间隙统一 5–10 秒，JD 阅读仍保留 8–20 秒。用 scripts/pacing_plan.py --mode 可临时切档看耗时。",
-    "ramp_up_note": "首次使用或近期被验证过的账号：先 conservative 跑 3 天（约 15 → 25 → 40 条/日），无验证再切 standard；切档后前 20 条放慢观察，不要当天直接冲满 daily_goal。"
+    "session_note": "连续操作 40–60 分钟后休息 5–15 分钟，随机取值；休息期间不做任何页面操作。",
+    "delivery_note": "程序输出《待投清单》，投递由本人手动完成；清单条数达到 daily_goal 即停止继续检索。"
   },
   "risk_guard": {
-    "_help": "风控熔断配置。命中任一信号立即停机交本人，不重试、不绕过；二次熔断当日终止。绝不自动过验证码、不换 IP/UA、不开多账号、不调未公开接口。",
-    "stop_on": ["验证码", "滑块", "点选验证", "设备验证", "人脸验证", "安全验证", "操作过于频繁", "请稍后再试", "访问异常", "账号存在风险", "沟通受限", "消息发送失败"],
+    "_help": "风控熔断配置。命中任一信号立即停机交本人，不重试、不绕过；二次熔断当日终止。程序只读页面，不投递、不发送消息；绝不自动过验证码、不换 IP/UA、不开多账号、不调未公开接口。",
+    "stop_on": ["验证码", "滑块", "点选验证", "设备验证", "人脸验证", "安全验证", "操作过于频繁", "请稍后再试", "访问异常", "账号存在风险", "访问受限", "403"],
     "cooldown_minutes": 120,
     "max_triggers_per_day": 2,
     "stop_day_on_second_trigger": true,
@@ -107,18 +103,18 @@
     "evaluate_readonly_dom": true,
     "real_mouse_hover_click": true,
     "list_detail_roundtrip": true,
-    "greet_only_dedup": true,
+    "applied_only_dedup": true,
+    "screen_only": true,
+    "no_message_send": true,
     "log_file": "risk_events.jsonl",
     "count_state": "触发计数写入台账状态（verify_count / circuit_broken），按自然日计数、每日启动先清零；终止标志为 true 时当日流程在入口即终止",
-    "first_trigger_action": "第一次触发：停止全部自动导航/采集/招呼，不刷新验证页、不换 IP/UA/账号、不绕过；交本人接管，冷却 cooldown_minutes 后经确认降速恢复",
-    "second_trigger_action": "第二次触发：当日彻底熔断，停止全部检索/复核/招呼，不重试、不导航任何详情，剩余目标顺延次日",
+    "first_trigger_action": "第一次触发：停止全部采集与详情导航，不刷新验证页、不换 IP/UA/账号、不绕过；交本人接管，冷却 cooldown_minutes 后经确认恢复",
+    "second_trigger_action": "第二次触发：当日彻底熔断，停止全部检索与复核，不重试、不导航任何详情，剩余清单任务顺延次日",
     "trace_policy": "从列表点卡片进详情（保留列表来源），返回列表再进下一条；禁止脚本化深链批量直跳 job_detail",
-    "post_block_forced_mode": "conservative",
-    "post_block_rule": "当日命中 403/限流/验证后，解封次日首次启动强制 conservative 档，梯度放量（约 15→25→40 条/日），前 20 条放慢观察；当日剩余份额减半，无异常再经本人确认升档",
-    "driver_pacing_rule": "实战驱动脚本的所有停顿必须读 pacing.action_ranges 与档位预设，禁止写死固定毫秒短间隔；招呼间隙、每小时上限、会话休息由档位闸门兜底"
+    "driver_pacing_rule": "实战驱动脚本的所有停顿必须读 pacing.action_ranges，禁止写死固定毫秒短间隔；连续操作时长与休息按采集节律执行"
   },
   "decision": {
-    "_help": "待定岗位拍板与学习饱和配置。hold_batch_size：过程中每攒够该数量就出一批拍板表交本人标注，不必等当日全部跑完。saturation：标注样本积累到阈值且主要场景被覆盖后，同类已知场景可按学到的口径自行判定；未覆盖的新场景仍进拍板表；硬排除类别任何时候都不自动放行。",
+    "_help": "待定岗位与学习饱和配置。hold_batch_size：过程中每攒够该数量就把这批 hold 并入《待投清单》交本人判断，不必等当日全部跑完。saturation：标注样本积累到阈值且主要场景被覆盖后，同类已知场景可按学到的口径自行判断；未覆盖的新场景仍并入清单标疑点；硬排除类别任何时候都不自动放行。",
     "hold_batch_size": 6,
     "sheet_channel": "<拍板表交付渠道：任意在线表格/本地 Excel/CSV，与本人常用渠道一致>",
     "saturation": {

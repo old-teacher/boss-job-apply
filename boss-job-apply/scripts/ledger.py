@@ -62,7 +62,7 @@ def main():
     if a.cmd == "applied-append":
         d["applied"].append({"eid": a.eid, "company": a.company, "title": a.title,
                              "salary": a.salary, "match": a.match,
-                             "note": f"默认招呼语，未附简历；{now}"})
+                             "note": f"本人手动投递；{now}"})
     else:
         d["skipped"].append({"eid": a.eid, "company": a.company, "title": a.title,
                              "salary": a.salary, "reason": a.reason, "time": now})

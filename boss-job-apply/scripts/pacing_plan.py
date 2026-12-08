@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
-"""拟人节奏计划：按动作类型随机化停留时间，生成当次投递的等待时间表。
+"""采集节奏计划：按动作类型随机化停留时间，生成「读多少个岗位要看多久」的等待表。
 
-仅用标准库。节奏参数取 profile.json 的 pacing 块（缺省用内置推荐值），
+v1.8.0 只筛选模式：脚本只算采集侧节奏（浏览、翻页、读 JD、休息），不含任何打招呼等待，
+程序不发送消息。仅用标准库，节奏参数取 profile.json 的 pacing 块（缺省用内置推荐值），
 脚本只产出"该等多久"的建议表，真正的等待由宿主执行；不点页面、不改数据。
 
 用法:
-    python scripts/pacing_plan.py --greets 20
-    python scripts/pacing_plan.py --greets 20 --profile profile.json
-    python scripts/pacing_plan.py --greets 20 --profile profile.json --start-time 10:30 --seed 42
-    python scripts/pacing_plan.py --action greet      # 查单个动作的推荐停留
+    python scripts/pacing_plan.py --cards 30
+    python scripts/pacing_plan.py --cards 30 --profile profile.json --start-time 10:30 --seed 42
+    python scripts/pacing_plan.py --action read_jd    # 查单个动作的推荐停留
 
 输出 JSON（stdout）:
-    greets / total_minutes / sessions / schedule / rate_gates / off_hours_jumps / warnings
+    cards / total_minutes / sessions / schedule / off_hours_jumps / warnings
 """
 import argparse
 import json
@@ -272,15 +272,95 @@ def build_plan(greets, pacing, ranges, start_time, seed, mode="conservative"):
     }
 
 
+def build_collect_plan(cards, pacing, ranges, start_time, seed, mode=""):
+    """只筛选模式的采集节奏表：每张卡片 = 悬停→开详情→读 JD→回列表→读卡→滚动，偶发翻页。"""
+    rng = random.Random(seed) if seed is not None else random.Random()
+    window_start, window_end = parse_hours(pacing.get("active_hours", "09:00-22:00"))
+    ws, we = to_minutes(window_start), to_minutes(window_end)
+    if we <= ws:
+        we = ws + 1
+
+    clock = to_minutes(start_time)
+    schedule, sessions, off_hours_jumps, warnings = [], [], [], []
+    session_limit = rng.uniform(40, 60)
+    session_start = clock
+    session_index = 1
+
+    for n in range(1, cards + 1):
+        steps = []
+        base_cycle = 0.0
+
+        def add(action):
+            nonlocal base_cycle
+            sec = span_seconds(rng, ranges, action)
+            steps.append({"action": action, "seconds": sec})
+            base_cycle += sec
+            return sec
+
+        minute_in_day = clock % (24 * 60)
+        if minute_in_day < ws or minute_in_day >= we:
+            wait_min = (ws - minute_in_day) % (24 * 60)
+            off_hours_jumps.append({"card": n, "wait_minutes": round(wait_min, 1),
+                                    "reason": "outside_active_hours"})
+            clock += wait_min
+            steps.append({"action": "off_hours_wait", "minutes": round(wait_min, 1)})
+
+        add("hover_pre_click")
+        add("open_detail")
+        add("read_jd")
+        add("back_to_list")
+        add("card_read")
+        add("scroll")
+        if rng.random() < float(pacing.get("page_turn_probability", 0.35) or 0):
+            add("page_turn")
+
+        schedule.append({"n": n, "steps": steps,
+                         "cycle_seconds": round(base_cycle, 2), "session": session_index})
+        clock += base_cycle / 60.0
+
+        if (clock - session_start) >= session_limit and n < cards:
+            rest = round(rng.uniform(5, 15), 1)
+            sessions.append({"session": session_index,
+                             "start": from_minutes(session_start),
+                             "cards": sum(1 for s in schedule if s["session"] == session_index),
+                             "rest_minutes": rest})
+            clock += rest
+            session_index += 1
+            session_start = clock
+            session_limit = rng.uniform(40, 60)
+
+    sessions.append({"session": session_index,
+                     "start": from_minutes(session_start),
+                     "cards": sum(1 for s in schedule if s["session"] == session_index),
+                     "rest_minutes": 0})
+    total_minutes = clock - to_minutes(start_time)
+
+    if total_minutes > 8 * 60:
+        warnings.append("按当前采集节奏总耗时超过 8 小时，建议拆到多日，或下调单日清单目标。")
+
+    return {
+        "mode": "screen_only",
+        "cards": cards,
+        "start_time": start_time,
+        "end_time": from_minutes(clock),
+        "total_minutes": round(total_minutes, 1),
+        "active_hours": f"{window_start}-{window_end}",
+        "sessions": sessions,
+        "schedule": schedule,
+        "off_hours_jumps": off_hours_jumps,
+        "warnings": warnings,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--greets", type=int, default=0, help="计划打招呼份数")
+    ap.add_argument("--cards", type=int, default=0, help="计划处理的岗位条数（只筛选模式）")
+    ap.add_argument("--greets", type=int, default=0, help="已废弃，等同 --cards，仅为兼容旧调用")
     ap.add_argument("--profile", default="", help="profile.json 路径，读取 pacing 块")
     ap.add_argument("--start-time", default="09:30", help="计划开始时刻 HH:MM，默认 09:30")
     ap.add_argument("--seed", type=int, default=None, help="随机种子，便于复现同一份节奏表")
-    ap.add_argument("--action", default="", help="只查单个动作推荐停留区间，如 greet_pre / read_jd")
-    ap.add_argument("--mode", default="", choices=["", "conservative", "standard", "active"],
-                    help="节奏档位：conservative(12/时)/standard(20/时)/active(30/时)，覆盖 profile 设置")
+    ap.add_argument("--action", default="", help="只查单个动作推荐停留区间，如 read_jd / open_detail")
+    ap.add_argument("--mode", default="", help="已废弃：只筛选模式不再分速度档位，传值将被忽略")
     a = ap.parse_args()
 
     pacing, ranges, _, mode = load_pacing(a.profile, a.mode)
@@ -297,12 +377,13 @@ def main():
                          ensure_ascii=False, indent=2))
         return
 
-    if a.greets <= 0:
-        print(json.dumps({"error": "请用 --greets 指定份数，或 --action 查单动作区间。"},
+    count = a.cards or a.greets
+    if count <= 0:
+        print(json.dumps({"error": "请用 --cards 指定处理条数，或 --action 查单动作区间。"},
                          ensure_ascii=False, indent=2))
         return
 
-    print(json.dumps(build_plan(a.greets, pacing, ranges, a.start_time, a.seed, mode),
+    print(json.dumps(build_collect_plan(count, pacing, ranges, a.start_time, a.seed, mode),
                      ensure_ascii=False, indent=2))
 
 
