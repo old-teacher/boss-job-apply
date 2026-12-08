@@ -1,7 +1,8 @@
-version: 1.8.0
+version: 1.0.0
 name: boss-job-apply
 display_name: boss姥爷
 repo: old-teacher/boss-job-apply
 branch: main
 skill_subdir: boss-job-apply
 released: 2026-12-08
+baseline: 新项目基线，版本从 1.0.0 起算；旧 v1.x 序列见 references/changelog.archive.md
