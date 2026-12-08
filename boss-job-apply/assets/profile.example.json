@@ -99,6 +99,15 @@
     "active_hours": "09:00-21:30",
     "page_turn_probability": 0.35,
     "daily_hard_cap": 100,
+    "daily_segments": 3,
+    "words_per_segment": 23,
+    "schedule": {
+      "segments": ["10:00", "13:00", "17:00"],
+      "cron": "0 10,13,17 * * *",
+      "timezone": "Asia/Shanghai",
+      "runtime": "本地电脑；触发时本地 PC 开机、BOSS 登录态有效",
+      "note": "每天三轮，每轮按序跑完整主循环 23 词（非分段分担）；跨轮以台账 eid 去重。"
+    },
     "session_note": "连续操作 40–60 分钟后休息 5–15 分钟，随机取值；休息期间不做任何页面操作。",
     "delivery_note": "程序输出《待投清单》，投递由本人手动完成；清单条数达到 daily_goal 即停止继续检索。"
   },
