@@ -28,9 +28,9 @@ selections.json 示例（只填需要回填的字段，其余保留模板占位�
       "search_filters": {
         "city": {"label": "杭州", "url_param": "city=101210100"},
         "job_type": {"label": "全职", "url_param": "jobType=1901"},
-        "experience": {"label": ["3-5年", "5-10年"], "url_param": "experience=105,106"},
+        "experience": {"label": ["1-3年", "3-5年", "5-10年"], "url_param": "experience=104,105,106"},
         "degree": {"label": ["大专", "本科"], "url_param": "degree=202,203"},
-        "scale": {"label": ["20-99人", "100-499人"], "url_param": "scale=302,303"}
+        "scale": {"label": ["0-20人", "20-99人", "100-499人", "500-999人", "1000-9999人"], "url_param": "scale=301,302,303,304,305"}
       }
     }
 
