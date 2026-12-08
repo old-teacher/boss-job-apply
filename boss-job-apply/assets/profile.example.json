@@ -67,7 +67,17 @@
     "per_candidate_full_review": true,
     "stop_when_goal_reached": true,
     "example_positions": ["AI 应用开发", "AI 应用全栈", "全栈开发", "Java", "后端开发", "Python", "RAG", "LangChain", "LangGraph"],
-    "distribution_note": "当日各方向沟通份数的分布/占比属于本人实战统计，只写进本地 profile.json 或复盘小结，不固化到技能模板；按本人简历可覆盖范围调整。"
+    "distribution_note": "当日各方向沟通份数的分布/占比属于本人实战统计，只写进本地 profile.json 或复盘小结，不固化到技能模板；按本人简历可覆盖范围调整。",
+    "result_volume": {
+      "_help": "每个关键词结果池的参考量级，用于预留采集容量与滚动轮次，非精确逐条计数；每词仍按滚动到底双条件采集，不因预留上限提前停止。",
+      "broad_ai_keywords": ["AI应用开发", "AI应用全栈", "AI应用工程师", "AI后端", "AI全栈", "AI工程师", "AI智能体开发", "RAG", "LangChain", "LangGraph", "全栈开发", "全栈工程师"],
+      "broad_ai_cards_per_keyword": [150, 200],
+      "broad_ai_note": "宽泛 AI/RAG 词在杭州 + 五项放宽档下的实测预留区间；首轮实测前可先按此预留，采完回填实际数。",
+      "java_specific_keywords": ["Java开发工程师", "Java后端", "Java开发", "Java工程师", "Java后端开发", "Java全栈", "后端开发", "服务端开发", "Spring Boot", "微服务"],
+      "java_specific_cards_per_keyword": null,
+      "java_specific_note": "Java 专项窄词量级待首轮实测回填，不要照搬宽泛词区间。",
+      "calibration_rule": "每采完一个词把实际到底卡片数记进复盘小结，宽泛词与窄词分别校准本字段。"
+    }
   },
   "pacing": {
     "_help": "采集节奏配置（v1.8.0 只筛选模式，程序不发送任何消息）。规则说明见 references/pacing.md。所有等待从区间内随机取值，禁止固定毫秒常量、禁止并发与瞬移滚动。原「档位 mode、每小时招呼上限、招呼间隙」随自动投递一并废止；现在只保留采集侧：JD 阅读 8–20 秒、连续操作 40–60 分钟休息 5–15 分钟、时段窗口 09:00–21:30。节奏参数不影响筛选口径。",
