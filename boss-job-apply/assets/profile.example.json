@@ -28,7 +28,10 @@
     "split_rule": "新口径当天写入正本；每日投递结果只写历史库；工作目录产物不进启动上下文、不回写正本"
   },
   "expectation": {
-    "positions": ["<目标方向 1，如 AI 应用开发>", "<目标方向 2，如 后端开发>"],
+    "positions": [
+      "<目标方向 1，如 AI 应用开发>",
+      "<目标方向 2，如 后端开发>"
+    ],
     "positions_note": "检索关键词/方向列表，按本人简历技术栈可覆盖为准；顺序即轮转顺序。示例方向（请按本人情况替换，不要照抄）：AI 应用开发、AI 应用全栈、全栈开发、Java、后端开发、Python、RAG、LangChain、LangGraph。",
     "salary_band": {
       "lo": 18,
@@ -40,22 +43,109 @@
     "search_filters": {
       "_help": "检索侧必填筛选，仅用于收窄列表；与 salary_band 判定口径分开。最终是否可投仍按 salary_band 交集 + max_hi 及复核清单判定，目标薪资不变。多值参数在 URL 中逗号拼接。",
       "enabled": true,
-      "city": {"label": "杭州", "url_param": "city=101210100"},
-      "job_type": {"label": "全职", "url_param": "jobType=1901"},
-      "experience": {"label": ["1-3年", "3-5年", "5-10年"], "url_param": "experience=104,105,106", "codes": {"1-3年": 104, "3-5年": 105, "5-10年": 106}},
-      "degree": {"label": ["大专", "本科"], "url_param": "degree=202,203", "codes": {"大专": 202, "本科": 203}},
-      "scale": {"label": ["0-20人", "20-99人", "100-499人", "500-999人", "1000-9999人"], "url_param": "scale=301,302,303,304,305", "codes": {"0-20人": 301, "20-99人": 302, "100-499人": 303, "500-999人": 304, "1000-9999人": 305}},
-      "position": {"label": ["Java 族", "全栈族"], "note": "由主循环关键词词表承载；面板大类选「互联网/AI」，web 端职能不另设 URL 类目参数"},
+      "city": {
+        "label": "杭州",
+        "url_param": "city=101210100"
+      },
+      "job_type": {
+        "label": "全职",
+        "url_param": "jobType=1901"
+      },
+      "experience": {
+        "label": [
+          "1-3年",
+          "3-5年",
+          "5-10年"
+        ],
+        "url_param": "experience=104,105,106",
+        "codes": {
+          "1-3年": 104,
+          "3-5年": 105,
+          "5-10年": 106
+        }
+      },
+      "degree": {
+        "label": [
+          "大专",
+          "本科"
+        ],
+        "url_param": "degree=202,203",
+        "codes": {
+          "大专": 202,
+          "本科": 203
+        }
+      },
+      "scale": {
+        "label": [
+          "0-20人",
+          "20-99人",
+          "100-499人",
+          "500-999人",
+          "1000-9999人"
+        ],
+        "url_param": "scale=301,302,303,304,305",
+        "codes": {
+          "0-20人": 301,
+          "20-99人": 302,
+          "100-499人": 303,
+          "500-999人": 304,
+          "1000-9999人": 305
+        }
+      },
+      "position": {
+        "label": [
+          "Java 族",
+          "全栈族"
+        ],
+        "note": "由主循环关键词词表承载；面板大类选「互联网/AI」，web 端职能不另设 URL 类目参数"
+      },
       "rule": "每次搜索以上筛选逐项固定，缺一项不算就绪；检索条件不改变判定侧学历/经验/栈/活跃度等硬门槛口径"
     },
-    "keywords_hit": ["<命中关键词 1>", "<命中关键词 2>"],
-    "keywords_bonus": ["<加分关键词 1>", "<加分关键词 2>"],
-    "excluded_companies": ["<不想投的公司全称；留空数组表示不按公司名排除>"],
-    "exclusion_keywords_title": ["架构师", "architect", "负责人", "总监", "leader", "Leader", "CTO", "售前", "解决方案", "外包", "驻场", "派遣", "猎头", "人才顾问", "代招", "实习", "应届", "日薪"],
+    "keywords_hit": [
+      "<命中关键词 1>",
+      "<命中关键词 2>"
+    ],
+    "keywords_bonus": [
+      "<加分关键词 1>",
+      "<加分关键词 2>"
+    ],
+    "excluded_companies": [
+      "<不想投的公司全称；留空数组表示不按公司名排除>"
+    ],
+    "exclusion_keywords_title": [
+      "架构师",
+      "architect",
+      "负责人",
+      "总监",
+      "leader",
+      "Leader",
+      "CTO",
+      "售前",
+      "解决方案",
+      "外包",
+      "驻场",
+      "派遣",
+      "猎头",
+      "人才顾问",
+      "代招",
+      "实习",
+      "应届",
+      "日薪"
+    ],
     "activity": {
       "max_days": 3,
-      "allowed_labels": ["刚刚活跃", "今日活跃", "3日内活跃"],
-      "zombie_labels": ["本周活跃", "本月活跃", "半年内活跃", "未活跃", "7日内活跃"]
+      "allowed_labels": [
+        "刚刚活跃",
+        "今日活跃",
+        "3日内活跃"
+      ],
+      "zombie_labels": [
+        "本周活跃",
+        "本月活跃",
+        "半年内活跃",
+        "未活跃",
+        "7日内活跃"
+      ]
     }
   },
   "search_loop": {
@@ -66,14 +156,51 @@
     "traverse_all_pages": true,
     "per_candidate_full_review": true,
     "stop_when_goal_reached": true,
-    "example_positions": ["AI 应用开发", "AI 应用全栈", "全栈开发", "Java", "后端开发", "Python", "RAG", "LangChain", "LangGraph"],
+    "example_positions": [
+      "AI 应用开发",
+      "AI 应用全栈",
+      "全栈开发",
+      "Java",
+      "后端开发",
+      "Python",
+      "RAG",
+      "LangChain",
+      "LangGraph"
+    ],
     "distribution_note": "当日各方向沟通份数的分布/占比属于本人实战统计，只写进本地 profile.json 或复盘小结，不固化到技能模板；按本人简历可覆盖范围调整。",
     "result_volume": {
       "_help": "每个关键词结果池的参考量级，用于预留采集容量与滚动轮次，非精确逐条计数；每词仍按滚动到底双条件采集，不因预留上限提前停止。",
-      "broad_ai_keywords": ["AI应用开发", "AI应用全栈", "AI应用工程师", "AI后端", "AI全栈", "AI工程师", "AI智能体开发", "RAG", "LangChain", "LangGraph", "全栈开发", "全栈工程师"],
-      "broad_ai_cards_per_keyword": [150, 200],
+      "broad_ai_keywords": [
+        "AI应用开发",
+        "AI应用全栈",
+        "AI应用工程师",
+        "AI后端",
+        "AI全栈",
+        "AI工程师",
+        "AI智能体开发",
+        "RAG",
+        "LangChain",
+        "LangGraph",
+        "全栈开发",
+        "全栈工程师"
+      ],
+      "broad_ai_cards_per_keyword": [
+        150,
+        200
+      ],
       "broad_ai_note": "宽泛 AI/RAG 词在杭州 + 五项放宽档下的实测预留区间；首轮实测前可先按此预留，采完回填实际数。",
-      "java_specific_keywords": ["Java开发工程师", "Java后端", "Java开发", "Java工程师", "Java后端开发", "Java全栈", "后端开发", "服务端开发", "Spring Boot", "微服务"],
+      "java_specific_keywords": [
+        "Java开发工程师",
+        "Java后端",
+        "Java开发",
+        "Java工程师",
+        "Java后端开发",
+        "Java全栈",
+        "后端开发",
+        "服务端开发",
+        "Spring Boot",
+        "微服务"
+      ],
       "java_specific_cards_per_keyword": null,
       "java_specific_note": "Java 专项窄词量级待首轮实测回填，不要照搬宽泛词区间。",
       "calibration_rule": "每采完一个词把实际到底卡片数记进复盘小结，宽泛词与窄词分别校准本字段。"
@@ -84,17 +211,50 @@
     "enabled": true,
     "screen_only": true,
     "action_ranges": {
-      "search_input": [1.5, 4.0],
-      "scroll": [0.8, 2.5],
-      "card_read": [1.5, 4.0],
-      "page_turn": [3.0, 8.0],
-      "open_detail": [2.0, 5.0],
-      "read_jd": [8.0, 20.0],
-      "hover_pre_click": [0.5, 1.5],
-      "click_post": [1.0, 2.5],
-      "back_to_list": [2.0, 5.0],
-      "keyword_switch": [10.0, 30.0],
-      "detail_interval": [4.0, 8.0]
+      "search_input": [
+        1.5,
+        4.0
+      ],
+      "scroll": [
+        0.8,
+        2.5
+      ],
+      "card_read": [
+        1.5,
+        4.0
+      ],
+      "page_turn": [
+        3.0,
+        8.0
+      ],
+      "open_detail": [
+        2.0,
+        5.0
+      ],
+      "read_jd": [
+        8.0,
+        20.0
+      ],
+      "hover_pre_click": [
+        0.5,
+        1.5
+      ],
+      "click_post": [
+        1.0,
+        2.5
+      ],
+      "back_to_list": [
+        2.0,
+        5.0
+      ],
+      "keyword_switch": [
+        10.0,
+        30.0
+      ],
+      "detail_interval": [
+        4.0,
+        8.0
+      ]
     },
     "active_hours": "09:00-21:30",
     "page_turn_probability": 0.35,
@@ -102,8 +262,12 @@
     "daily_segments": 3,
     "words_per_segment": 23,
     "schedule": {
-      "segments": ["10:00", "13:00", "17:00"],
-      "cron": "0 10,13,17 * * *",
+      "segments": [
+        "10:00",
+        "13:00",
+        "16:00"
+      ],
+      "cron": "0 10,13,16 * * *",
       "timezone": "Asia/Shanghai",
       "runtime": "本地电脑；触发时本地 PC 开机、BOSS 登录态有效",
       "note": "每天三轮，每轮按序跑完整主循环 23 词（非分段分担）；跨轮以台账 eid 去重。"
@@ -113,7 +277,20 @@
   },
   "risk_guard": {
     "_help": "风控熔断配置。命中任一信号立即停机交本人，不重试、不绕过；二次熔断当日终止。程序只读页面，不投递、不发送消息；绝不自动过验证码、不换 IP/UA、不开多账号、不调未公开接口。",
-    "stop_on": ["验证码", "滑块", "点选验证", "设备验证", "人脸验证", "安全验证", "操作过于频繁", "请稍后再试", "访问异常", "账号存在风险", "访问受限", "403"],
+    "stop_on": [
+      "验证码",
+      "滑块",
+      "点选验证",
+      "设备验证",
+      "人脸验证",
+      "安全验证",
+      "操作过于频繁",
+      "请稍后再试",
+      "访问异常",
+      "账号存在风险",
+      "访问受限",
+      "403"
+    ],
     "cooldown_minutes": 120,
     "max_triggers_per_day": 2,
     "stop_day_on_second_trigger": true,
@@ -139,10 +316,31 @@
     "enabled": true,
     "target_min": 30,
     "target_max": 50,
-    "tiers": [1.0, 0.9, 0.8, 0.7],
-    "soft_items": ["方向相关性", "加分栈命中", "职责重合度", "经验年限贴合", "公司规模偏好", "通勤距离"],
+    "tiers": [
+      1.0,
+      0.9,
+      0.8,
+      0.7
+    ],
+    "soft_items": [
+      "方向相关性",
+      "加分栈命中",
+      "职责重合度",
+      "经验年限贴合",
+      "公司规模偏好",
+      "通勤距离"
+    ],
     "tier_rule": "0.9=允许1项软性项不足；0.8=2项；0.7=3项（最低档）；不降硬项、不延长工时硬凑",
-    "hard_never_relaxed": ["薪资交集与max_hi", "栈必需项缺失", "外包驻场派遣", "大厂名单", "外地base", "猎头", "僵尸活跃", "学历硬门槛"],
+    "hard_never_relaxed": [
+      "薪资交集与max_hi",
+      "栈必需项缺失",
+      "外包驻场派遣",
+      "大厂名单",
+      "外地base",
+      "猎头",
+      "僵尸活跃",
+      "学历硬门槛"
+    ],
     "mark_note": "补位岗位在清单「匹配度」列标 0.9/0.8/0.7，匹配理由写放宽了哪项，疑点写因此放弃了哪项"
   },
   "decision": {
@@ -160,16 +358,32 @@
     "work_years": "<工作年限，如 5 年>",
     "education": "<学历情况，如 本科>",
     "english": "<英语水平，如 一般>",
-    "main_stack": ["<主栈技术 1>", "<主栈技术 2>"],
-    "secondary_stack": ["<副栈/了解的技术>"],
-    "personal_advantages": ["<个人优势摘要，从在线简历/附件简历的个人优势栏提炼>"],
-    "projects": ["<项目经历摘要：项目角色/职责/技术栈/可量化成果，逐条>"],
-    "weak_points": ["<短板 1，如：某技术栈经验不足多年>", "<短板 2>"]
+    "main_stack": [
+      "<主栈技术 1>",
+      "<主栈技术 2>"
+    ],
+    "secondary_stack": [
+      "<副栈/了解的技术>"
+    ],
+    "personal_advantages": [
+      "<个人优势摘要，从在线简历/附件简历的个人优势栏提炼>"
+    ],
+    "projects": [
+      "<项目经历摘要：项目角色/职责/技术栈/可量化成果，逐条>"
+    ],
+    "weak_points": [
+      "<短板 1，如：某技术栈经验不足多年>",
+      "<短板 2>"
+    ]
   },
   "review": {
     "_help": "每日启动复盘昨日岗位后回写的沉淀结论，由复盘流程更新，不要手写覆盖；复盘只更新画像与词表，不放宽硬排除清单。",
-    "yesterday_summary": ["<昨日已沟通岗位的方向/栈/职责/回复或被拒情况归纳，逐条>"],
-    "sunk_rules": ["<复盘得出并已回写到词表/规则的口径变更记录>"]
+    "yesterday_summary": [
+      "<昨日已沟通岗位的方向/栈/职责/回复或被拒情况归纳，逐条>"
+    ],
+    "sunk_rules": [
+      "<复盘得出并已回写到词表/规则的口径变更记录>"
+    ]
   },
   "rules": {
     "education": "<学历放行/排除口径，按本人学历填写，例如：写本科及以上/大专可投/学历不限可投；写明全日制/统招/985/211/硕士硬门槛的排除>",
@@ -181,12 +395,117 @@
   "scoring": {
     "_help": "候选排序打分词表与权重，可按本人方向增删；脚本未读到本块时使用内置默认启发式。",
     "bonus": [
-      {"words": ["<命中方向关键词>"], "points": 20},
-      {"words": ["<主栈关键词>"], "points": 10}
+      {
+        "words": [
+          "<命中方向关键词>"
+        ],
+        "points": 20
+      },
+      {
+        "words": [
+          "<主栈关键词>"
+        ],
+        "points": 10
+      }
     ],
     "penalty": [
-      {"words": ["<排除方向/外包驻场关键词>"], "points": -15},
-      {"words": ["<无法覆盖的技术栈关键词>"], "points": -20}
+      {
+        "words": [
+          "<排除方向/外包驻场关键词>"
+        ],
+        "points": -15
+      },
+      {
+        "words": [
+          "<无法覆盖的技术栈关键词>"
+        ],
+        "points": -20
+      }
     ]
+  },
+  "anti_detection": {
+    "anti_ban_first": true,
+    "priority": "防封第一优先：账号存活高于清单条数、轮次进度与任何提速目标；命中风控即让位",
+    "entry_rules": {
+      "forbid_address_bar_deeplink": true,
+      "forbid_bookmark_direct_open": true,
+      "forbid_manual_param_build": true,
+      "forbid_page_param_paging": true,
+      "allowed_entries": [
+        "已打开BOSS页面内点顶部「职位」",
+        "页面搜索框输入词后点「搜索」按钮",
+        "点下拉面板勾选筛选项"
+      ],
+      "cold_start_chain": "冷启动先落站点首页→停留5-10秒+鼠标微动+短滚动→再点「职位」→再搜索",
+      "filter_policy": "五项筛选一个会话只用面板勾一次；之后换词只改搜索框一个变量",
+      "detail_navigation": "详情只从列表卡片点击进入，读完回列表"
+    },
+    "rhythm": {
+      "nav_gap_seconds": [
+        8,
+        15
+      ],
+      "action_gap_seconds": [
+        1,
+        3
+      ],
+      "hover_pre_click_seconds": [
+        0.5,
+        1.5
+      ],
+      "jd_read_seconds": [
+        8,
+        20
+      ],
+      "session_minutes": [
+        25,
+        35
+      ],
+      "rest_minutes": [
+        6,
+        10
+      ],
+      "single_tab_only": true,
+      "no_concurrent_boss_tools": true
+    },
+    "on_risk": {
+      "stop_immediately": true,
+      "keep_page_as_is": true,
+      "cooldown_minutes": 120,
+      "daily_share": "halved",
+      "ramp_up": "15→25→40",
+      "max_triggers_per_day": 2,
+      "handover": "验证/滑块/设备验证一律交本人手动完成，程序不点验证组件、不刷新、不重试"
+    },
+    "forbidden": [
+      "代理/VPN/换IP池",
+      "多账号轮投",
+      "后台fetch/XHR直连接口",
+      "URL拼page=N翻列表",
+      "批量深链跳详情",
+      "并发多标签",
+      "被拦后加速冲量",
+      "降低门槛凑条数"
+    ],
+    "self_learning": {
+      "enabled": true,
+      "steps": [
+        "停机取证",
+        "归因",
+        "对策",
+        "落配置",
+        "复核"
+      ],
+      "config_targets": [
+        "profile.json#anti_detection",
+        "SKILL.md#0.6 防封硬约束"
+      ],
+      "report_requirement": "每轮汇报开头列出：是否命中异常、归因结论、新增或修改了哪条配置"
+    },
+    "env_handling": {
+      "ax_empty_tree": "滚动后 AX 子树可能瞬时为空(非风控)：改以截图读屏继续，点击前同一次调用内先截图",
+      "ax_empty_persist": "连续两次仍空，可做一次普通刷新恢复；仍空则停机如实报限制",
+      "coordinate_click": "坐标点击前必须在同一次调用内先截图观察"
+    }
   }
 }
