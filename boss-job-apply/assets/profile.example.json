@@ -204,7 +204,9 @@
       "java_specific_cards_per_keyword": null,
       "java_specific_note": "Java 专项窄词量级待首轮实测回填，不要照搬宽泛词区间。",
       "calibration_rule": "每采完一个词把实际到底卡片数记进复盘小结，宽泛词与窄词分别校准本字段。"
-    }
+    },
+    "per_word_fill": 100,
+    "per_word_fill_rule": "每词严格滚满 100 张（去重新增计数）才换词；池浅物理到底不足 100 时记 actual 并写明实际总数与原因，仍须把已加载卡片全部复核完。"
   },
   "pacing": {
     "_help": "采集节奏配置（v1.8.0 只筛选模式，程序不发送任何消息）。规则说明见 references/pacing.md。所有等待从区间内随机取值，禁止固定毫秒常量、禁止并发与瞬移滚动。原「档位 mode、每小时招呼上限、招呼间隙」随自动投递一并废止；现在只保留采集侧：JD 阅读 8–20 秒、连续操作 40–60 分钟休息 5–15 分钟、时段窗口 09:00–21:30。节奏参数不影响筛选口径。",
@@ -260,7 +262,11 @@
     "page_turn_probability": 0.35,
     "daily_hard_cap": 100,
     "daily_segments": 3,
-    "words_per_segment": 23,
+    "words_per_segment": [
+      8,
+      8,
+      7
+    ],
     "schedule": {
       "segments": [
         "10:00",
@@ -270,7 +276,7 @@
       "cron": "0 10,13,16 * * *",
       "timezone": "Asia/Shanghai",
       "runtime": "本地电脑；触发时本地 PC 开机、BOSS 登录态有效",
-      "note": "每天三轮，每轮按序跑完整主循环 23 词（非分段分担）；跨轮以台账 eid 去重。"
+      "note": "每天三轮（10:00/13:00/16:00），23 词按原顺序连续切片 8/8/7，每轮只跑本分片跑透；跨轮以台账 eid 去重。"
     },
     "session_note": "连续操作 40–60 分钟后休息 5–15 分钟，随机取值；休息期间不做任何页面操作。",
     "delivery_note": "程序输出《待投清单》，投递由本人手动完成；清单条数达到 daily_goal 即停止继续检索。"
@@ -352,6 +358,20 @@
       "auto_decide_when_covered": true,
       "coverage_note": "<场景覆盖口径：主要方向、技术栈、主体性质、排除类别均已有标注样本覆盖；未出现过的新模式不算已覆盖>",
       "auto_decide_scope": "仅可对已覆盖的同类已知场景自行 apply/exclude；拿不准或属新场景仍降级人工拍板；硬排除清单类别永不自动放行"
+    },
+    "catalog_doc_url": "<长期主目录文档链接：按日期挂接当天合并文档链接与小结；未配置留空>",
+    "catalog_note": "长期主目录文档按日期挂接当天这一份合并文档链接与当日小结；只追加不重建、不覆盖本人已填内容。",
+    "daily_doc_rule": "每日一份合并飞书文档：标题「BOSS 选岗清单 · <日期>（待投 + 拍板）」；目录只挂该一份链接 + 当日小结。",
+    "share_default": {
+      "link_share_entity": "anyone_editable",
+      "external_access": true,
+      "rule": "每日合并清单文档默认开放『互联网上获得链接的任何人可编辑』(anyone_editable, external_access=open)；创建/回填后核对权限档。目录文档为长期主链接，权限维持现状，只追加每日条目。"
+    },
+    "backfill_queue": {
+      "file": "backfill_queue.json",
+      "priority": "每轮启动采集新词前，先回填上一轮遗留的无 eid 待拍板岗；pending(待复核) 先于 hold(边缘待定)",
+      "method": "按来源词页面内检索→列表真实点击卡片进详情→JD停留8-20秒→回读eid回填台账与拍板表链接栏→核栈三分类；禁后台接口/深链批量跳详情",
+      "rule": "栈必需项缺失→skipped，临界→hold，匹配→apply；回填完成从队列移除；命中验证/限流立即停机写 risk_events.jsonl"
     }
   },
   "profile": {
@@ -506,6 +526,44 @@
       "ax_empty_tree": "滚动后 AX 子树可能瞬时为空(非风控)：改以截图读屏继续，点击前同一次调用内先截图",
       "ax_empty_persist": "连续两次仍空，可做一次普通刷新恢复；仍空则停机如实报限制",
       "coordinate_click": "坐标点击前必须在同一次调用内先截图观察"
+    },
+    "bottom_detection": {
+      "rule_id": "bottom_detection_v3",
+      "conditions": [
+        "以AX文本按job_detail末段eid累积去重计数",
+        "连续2次下滚(各1屏)无新增eid",
+        "两次间隔>=10秒且列表滚动高度/scrollPercent不再增长",
+        "已滚过最后一处『对搜索结果是否满意』反馈框"
+      ],
+      "forbidden_signals": [
+        "AX里job_detail链接数",
+        "视口下沿被截断的最后一张卡",
+        "反馈框出现即到底"
+      ]
+    },
+    "per_word_cap": {
+      "rule_id": "per_word_cap_100_strict",
+      "cap": 100,
+      "mode": "strict_fill",
+      "rule": "每词必须滚满100张才收口；未满100时即使增量趋零/出现反馈框也不得提前判停；物理到底且池内不足100记actual(注明池浅)。"
+    },
+    "salary_read": {
+      "rule_id": "salary_glyph_obfuscated",
+      "fact": "列表与详情薪资数字为字体混淆(PUA字形)，AX/文本读不出数字",
+      "action": "薪资只以屏幕视觉读取，AX文本仅用于标题/公司/标签/JD与eid累积；禁止按AX空薪判薪。"
+    },
+    "collect_channel": {
+      "rule_id": "collect_profile_v1",
+      "channel": "local_chrome_verified_session",
+      "forbidden_channels": [
+        "内置浏览器/bib",
+        "无头",
+        "远程/云主机通道"
+      ],
+      "zoom": "50%",
+      "cards_per_screen": 8,
+      "per_word_cap": 100,
+      "fill_rule": "strict：未满100张不因增量枯竭/反馈框提前收口；满100记capped，物理到底不足100记actual(注明池浅)"
     }
   }
 }
