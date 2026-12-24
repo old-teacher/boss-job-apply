@@ -588,5 +588,38 @@
       "per_word_cap": 100,
       "fill_rule": "strict：未满100张不因增量枯竭/反馈框提前收口；满100记capped，物理到底不足100记actual(注明池浅)"
     }
+  },
+  "greeting_templates": {
+    "mode": "two_track",
+    "routing": {
+      "default": "regular",
+      "fde_signals": [
+        "FDE",
+        "Forward Deployed",
+        "Forward Deployed Engineer",
+        "前沿部署",
+        "前线部署",
+        "飞书 FDE",
+        "豆包 FDE"
+      ],
+      "signal_scope": [
+        "keyword",
+        "title",
+        "jd"
+      ],
+      "note": "关键词、标题或 JD 命中任一 FDE 信号即走 fde；其余 Java/后端/AI 应用/全栈岗位走 regular。"
+    },
+    "templates": {
+      "regular": {
+        "channel": "<常规岗位复用 BOSS 账号现有预设招呼语>",
+        "certificate": "",
+        "text": "<Java/Spring Boot + Python/FastAPI + Vue3 + LangChain/LangGraph + RAG/MCP 的常规招呼语>"
+      },
+      "fde": {
+        "channel": "<FDE 岗位定向模板；只在可编辑聊天输入框使用，不擅自上传简历附件>",
+        "certificate": "<本人已考取的 FDE 认证名称>",
+        "text": "<突出 AI 交付、部署排障、客户现场落地与培训闭环，并写入 FDE 认证>"
+      }
+    }
   }
 }

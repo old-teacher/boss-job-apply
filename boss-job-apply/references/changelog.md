@@ -2,6 +2,12 @@
 
 > 每条版本条目概括该版本相对上一版的改动点；版本自检脚本按版本号区间从本文件提取待升级版本的改动摘要。标题格式固定为 `## x.y.z`，条目用 `- ` 开头。本文件只保留 1.0.0 基线之后的条目；上一仓库 v1.x 历史见 `changelog.archive.md`，不参与版本自检。
 
+## 1.2.0 — 2026-12-24
+
+- **新增双轨招呼语模板**：`profile.json#greeting_templates` 拆分 `regular` 与 `fde` 两套模板；常规 Java/后端/AI 应用/全栈岗复用现有招呼语，FDE、Forward Deployed、前沿部署等定向岗使用 FDE 模板，并在话术中写入本人 FDE 认证名称。
+- **新增 `scripts/greeting_router.py`**：按搜索关键词、岗位标题和 JD 文本路由到对应招呼语；模板只用于聊天输入内容，不触发简历附件选择或上传。
+- **模板占位示例同步**：`assets/profile.example.json` 增加双轨招呼语配置位，新用户可按本人认证名称与技术栈替换占位文案。
+
 ## 1.1.0 — 2026-12-24
 
 - **新增 EGO Lite 前置安装引导**：新用户在首次跑 BOSS 流程前，先从官网 <https://lite.ego.app/> 下载安装 EGO Lite，完成首次启动引导并让 `ego-browser` CLI 注册到 PATH；SKILL.md、README 与模板 `browser_dependency` 同步写明浏览器依赖与禁用通道。
