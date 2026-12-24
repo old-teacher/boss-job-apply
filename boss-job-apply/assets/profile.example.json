@@ -21,6 +21,20 @@
     "pair_with_tag": true,
     "pair_note": "每次发版必须 annotated tag 与 GitHub Release 成对创建、指向同一提交；只做其一视为发版未完成"
   },
+  "browser_dependency": {
+    "browser": "ego_lite",
+    "skill": "ego-browser",
+    "website": "https://lite.ego.app/",
+    "verify_skill_command": "ego-browser skill",
+    "verify_ready_command": "ego-browser nodejs -e \"console.log('ego-browser ready')\"",
+    "note": "新用户先安装 EGO Lite 并在 AI 编程工具中装载 ego-browser 技能；BOSS 会话固定复用该已登录 Profile，不使用内置浏览器、无头浏览器或远程云主机浏览器。",
+    "forbidden_channels": [
+      "宿主内置浏览器/bib",
+      "无头浏览器",
+      "远程/云主机浏览器",
+      "未登录的其他浏览器 Profile"
+    ]
+  },
   "config_sources": {
     "_help": "配置分层（防止上下文稀释）：精简正本只放现行规则与画像，启动时全文必读；历史记录库只存每日流水、复盘轮次与误投留痕，按日期检索，不进启动上下文；工作目录产物（台账、拍板表、标注结果、复盘小结、风控事件、外包知识库）不回写正本、不提交仓库。宿主支持在线文档时填两份文档链接；未配置时留空，用本地 profile.json 与规则文件充当正本。",
     "primary_doc": "<精简配置正本：在线文档链接或本地规则文件路径，存放现行画像与规则>",
@@ -260,7 +274,9 @@
     },
     "active_hours": "09:00-21:30",
     "page_turn_probability": 0.35,
-    "daily_hard_cap": 100,
+    "daily_hard_cap": 120,
+    "per_round_greet_min": 40,
+    "per_round_greet_min_note": "自主招呼模式下，每轮至少完成 40 份合格岗位招呼后再休息；只筛选模式下本字段不发送消息。命中风控、账号掉线、岗位池不足或硬排除收束时不等满 40，不降门槛凑数。",
     "daily_segments": 3,
     "words_per_segment": [
       8,
@@ -558,12 +574,14 @@
       "action": "薪资只以屏幕视觉读取，AX文本仅用于标题/公司/标签/JD与eid累积；禁止按AX空薪判薪。"
     },
     "collect_channel": {
-      "rule_id": "collect_profile_v1",
-      "channel": "local_chrome_verified_session",
+      "rule_id": "collect_profile_ego_lite",
+      "channel": "ego_lite_verified_session",
+      "skill": "ego-browser",
       "forbidden_channels": [
-        "内置浏览器/bib",
-        "无头",
-        "远程/云主机通道"
+        "宿主内置浏览器/bib",
+        "无头浏览器",
+        "远程/云主机通道",
+        "其他未登录浏览器 Profile"
       ],
       "zoom": "50%",
       "cards_per_screen": 8,

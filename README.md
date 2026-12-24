@@ -62,6 +62,7 @@ boss-job-apply-repo/
     ├── references/
     │   ├── filters.md               # 薪资口径、硬排除清单、复核清单、拍板协议、打分启发式、行动边界
     │   ├── pacing.md                # 采集节律、会话休息、风控熔断与禁止项
+    │   ├── ego-browser-setup.md      # EGO Lite 下载、ego-browser 技能装载与通道校验
     │   └── changelog.md             # 各版本改动摘要，升级提示时按版本号提取（旧 v1.x 历史在 changelog.archive.md）
     └── scripts/
         ├── salary_match.py          # 单条薪资串与目标带是否有交集判定
@@ -79,11 +80,12 @@ boss-job-apply-repo/
 
 | 项 | 要求 |
 | --- | --- |
-| 宿主 AI 工具 | 具备三项能力：**浏览器自动化**（内置浏览器、Playwright、浏览器 MCP 等均可）、**终端命令执行**、**本地文件读写** |
+| 宿主 AI 工具 | 具备**终端命令执行**、**本地文件读写**能力；浏览器操作固定走独立的 `ego-browser` 技能 |
+| 浏览器 | 安装 **EGO Lite**（官网 <https://lite.ego.app/>），并在宿主技能目录中装载 `ego-browser` 技能；BOSS 登录态保存在 EGO Lite Profile |
 | Python | 3.8 及以上；除 `openpyxl` 外脚本仅用标准库 |
 | 依赖安装 | `pip install openpyxl`（仅拍板表生成/解析需要；不跑拍板表可先不装） |
-| 账号 | 本人 BOSS 直聘账号（网页端已登录） |
-| 网络 | 能正常访问 `zhipin.com`；版本自检需能访问上游源码仓库（不可达时自动跳过，不阻断投递） |
+| 账号 | 本人 BOSS 直聘账号（在 EGO Lite 网页端已登录） |
+| 网络 | 能正常访问 `zhipin.com` 与 EGO Lite 官网；版本自检需能访问上游源码仓库（不可达时自动跳过，不阻断投递） |
 
 ## 四、安装（保姆级）
 
@@ -99,6 +101,24 @@ boss-job-apply-repo/
 | ⚠️ 通用适配目标，未逐一实测 | Claude Code、Cursor、Codex / OpenAI、Windsurf 及其他自研 Agent | 技能流程与 Python 脚本与宿主解耦，理论上可装载到任意具备浏览器自动化、终端命令、文件读写能力的工具；但这些宿主尚未逐一实测，指令加载格式、浏览器调用方式可能需要按宿主官方文档微调 |
 
 > 目前官方推荐且验证可用的宿主只有**豆包办公**；其他工具装载后若出现指令不识别、脚本路径或浏览器调用不通，按 4.6 的宿主适配约定对照微调。
+
+### 4.2.1 安装 EGO Lite 浏览器与 ego-browser 技能（新用户必做）
+
+本技能不直接调用宿主内置浏览器，而是复用 `ego-browser` 技能驱动的 **EGO Lite**：
+
+1. **下载 EGO Lite**：打开 <https://lite.ego.app/>，按系统下载安装包并完成安装；首次打开完成初始化引导，让 `ego-browser` CLI 注册到 PATH。
+2. **装载 ego-browser 技能**：把独立的 `ego-browser/` 技能整目录放到与 `boss-job-apply/` 同一套宿主技能目录中，例如豆包工作区 `.user_skills/ego-browser/`；刷新或重启宿主后确认技能可调用。
+3. **校验通道**：在宿主终端依次执行：
+
+   ```powershell
+   ego-browser skill
+   ego-browser nodejs -e "console.log('ego-browser ready')"
+   ```
+
+   第二条命令打印 `ego-browser ready` 后，再进入 BOSS 登录流程。
+4. **登录 BOSS**：在 EGO Lite 中打开 BOSS 直聘，由本人扫码或短信验证登录；后续检索、浏览、招呼都固定在这个已登录 Profile 中完成，不切换到内置浏览器、无头浏览器或远程云主机 Profile。
+
+详细排障与目录约定见技能内 `references/ego-browser-setup.md`。
 
 ### 4.3 复制到宿主工具的指令目录
 
@@ -130,7 +150,7 @@ boss-job-apply-repo/
 
 技能不绑定宿主内部接口，各宿主按以下约定对接：
 
-- **浏览器**：宿主用自己的浏览器自动化能力打开页面、滚动列表、翻页、读取详情、点击「立即沟通」；验证码、扫码、设备验证一律交本人接管。
+- **浏览器**：宿主通过已装载的 `ego-browser` 技能驱动 EGO Lite 打开页面、滚动列表、翻页、读取详情、执行授权范围内的点击；验证码、扫码、设备验证一律交本人接管。
 - **终端**：脚本通过宿主的终端/命令执行能力运行，命令见第八节；工作目录为本次投递任务的本地文件夹。
 - **文件**：`profile.json`、`candidates.json`、`ledger.json`、拍板表等产物都落在工作目录，技能目录本身只读复用。
 - **标注渠道**：拍板表 xlsx 可导入任意在线表格或本地 Excel，宿主任选本人常用的协作渠道交付标注。
@@ -141,9 +161,9 @@ boss-job-apply-repo/
 
 ### 5.1 打开网页
 
-- 方式一（推荐）：直接对宿主助手说「打开 BOSS 直聘岗位页」，由其浏览器自动化导航到岗位列表页：
+- 方式一（推荐）：直接对宿主助手说「通过 ego-browser 打开 BOSS 直聘岗位页」，由 `ego-browser` 技能在 EGO Lite 中导航到岗位列表页：
   `https://www.zhipin.com/web/geek/jobs?city=<城市码>&query=<关键词>`
-- 方式二：自己在宿主浏览器地址栏输入 `https://www.zhipin.com` 回车。
+- 方式二：自己在 EGO Lite 浏览器地址栏输入 `https://www.zhipin.com` 回车。
 
 ### 5.2 完成登录
 
@@ -477,7 +497,7 @@ python scripts/ledger.py skip-append --eid EID --reason "排除原因" --company
 
 ### 11.1 版本机制
 
-- 技能根目录 `VERSION` 记录当前版本号（语义化 `major.minor.patch`）、上游仓库与分支；`references/changelog.md` 记录每个版本相对上一版的改动摘要。当前基线为 **1.0.0**（新项目初始化，2026-12-08）。
+- 技能根目录 `VERSION` 记录当前版本号（语义化 `major.minor.patch`）、上游仓库与分支；`references/changelog.md` 记录每个版本相对上一版的改动摘要。当前版本为 **1.1.0**（2026-12-24，EGO Lite 通道与新用户引导）。
 - **发版必须成对（2026-12-08 规则）**：每次发版同时创建 annotated tag 与 GitHub Release，两者指向同一提交；只打 tag 不建 Release、或只建 Release 不打 tag，均视为发版未完成。Release 标题只写版本号，改动摘要写进正文。
 - **Release 命名**：GitHub Release 标题只写版本号（如 `v1.6.2`），不带中文描述；改动摘要写进 Release 正文。
 - 每次启动投递任务前，`version_check.py` 读取本地 `VERSION`，拉取上游仓库同路径的 `VERSION` 与 `changelog.md` 做对比：
@@ -504,6 +524,12 @@ python scripts/ledger.py skip-append --eid EID --reason "排除原因" --company
 ## 十二、变更记录
 
 完整条目见技能内 `references/changelog.md`，这里列出主要版本：
+
+### 1.1.0 — 2026-12-24
+
+- 新增 EGO Lite 浏览器前置下载引导，以及在 AI 编程工具中装载 `ego-browser` 技能的目录约定与就绪校验命令。
+- 模板新增 `browser_dependency`，BOSS 会话固定复用 EGO Lite 已登录 Profile，禁用内置浏览器、无头浏览器、远程云主机浏览器与未登录 Profile。
+- 新增 `references/ego-browser-setup.md`；节奏模板补充自主招呼模式下每轮最低 40 份合格岗位招呼后再休息。
 
 ### 1.0.0 — 2026-12-08（新项目基线）
 

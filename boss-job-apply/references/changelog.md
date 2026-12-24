@@ -2,6 +2,13 @@
 
 > 每条版本条目概括该版本相对上一版的改动点；版本自检脚本按版本号区间从本文件提取待升级版本的改动摘要。标题格式固定为 `## x.y.z`，条目用 `- ` 开头。本文件只保留 1.0.0 基线之后的条目；上一仓库 v1.x 历史见 `changelog.archive.md`，不参与版本自检。
 
+## 1.1.0 — 2026-12-24
+
+- **新增 EGO Lite 前置安装引导**：新用户在首次跑 BOSS 流程前，先从官网 <https://lite.ego.app/> 下载安装 EGO Lite，完成首次启动引导并让 `ego-browser` CLI 注册到 PATH；SKILL.md、README 与模板 `browser_dependency` 同步写明浏览器依赖与禁用通道。
+- **新增 ego-browser 技能装载要求**：在当前 AI 编程工具的技能目录中安装并启用独立 `ego-browser` 技能，与 `boss-job-apply` 同目录存放；刷新宿主后先运行 `ego-browser skill` 和 `ego-browser nodejs -e "console.log('ego-browser ready')"` 校验通道，BOSS 会话固定复用该已登录 Profile。
+- **新增 `references/ego-browser-setup.md`**：说明 EGO Lite 下载、技能目录约定、就绪校验命令、PATH 排障与 BOSS 会话使用规则。
+- **节奏模板补充 `per_round_greet_min=40`**：自主招呼模式下每轮至少完成 40 份合格岗位招呼后再休息；只筛选模式下该字段不触发发送动作。风控、掉线、岗位池不足或硬排除收束时不等满 40，不降门槛凑数。
+
 ## 1.0.6 — 2026-12-10
 
 - **AX 断连恢复分级（`ax_recovery_ladder_v1`，实测固化）**：2026-12-10 在 AI工程师词掉空态逐级实测——不刷新前提下，增量重读、全树 silent 重读、新鲜 windowId 重绑、滚轮上/下滚、聚焦 document 均唤不回卡片子树（外层框架/工具栏在，listitem 与 job_detail 链接仍=0，截图左列 8 卡完好、右列 JD 正常）；唯一能重建 AX 树的是页面内「重新加载」，但列表归零重排、中后屏位置丢失。落 L1 全树重读 → L2 重绑 → L3 滚回/聚焦（仅视觉回读）→ L4 页面内刷新 → L5 停机入 backfill 标 `ax_detach` 的分级序列；L1/L2/L3 各只试一次、两次无效即跳 L4，禁止掉空态空转。

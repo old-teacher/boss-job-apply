@@ -13,7 +13,7 @@ metadata:
 
 ## 安装与宿主适配
 
-本技能与宿主 AI 工具解耦：一份指令文件（`SKILL.md`）+ 一组 Python CLI 脚本 + 规则参考 + 画像模板 + 版本清单。宿主只需具备三项能力：浏览器自动化、终端命令执行、本地文件读写。
+本技能与宿主 AI 工具解耦：一份指令文件（`SKILL.md`）+ 一组 Python CLI 脚本 + 规则参考 + 画像模板 + 版本清单。宿主需具备终端命令执行、本地文件读写能力；浏览器自动化固定走独立的 `ego-browser` 技能与 **EGO Lite** 浏览器会话。
 
 1. **保持整目录**：`boss-job-apply/` 原样复制，`scripts/`、`references/`、`assets/` 之间的相对引用不能拆散；文件夹名与 frontmatter `name` 一致（`boss-job-apply`）。
 2. **按宿主工具放置**（常见约定，具体路径以宿主官方文档为准）：
@@ -24,10 +24,15 @@ metadata:
    - Windsurf（⚠️ 待适配）：放入 `.windsurf/rules/`；
    - 其他工具（⚠️ 待适配）：把 `SKILL.md` 作为全局或项目指令加载，同目录保留 `scripts/`、`references/`、`assets/`。
    - 目前推荐且验证可用的宿主只有豆包办公；其他宿主装载后若指令不识别、脚本路径或浏览器调用不通，按本节适配约定对照宿主文档微调。
-3. **依赖**：Python 3；脚本仅用标准库；拍板表生成/解析需要 `openpyxl`（未安装时 `pip install openpyxl`）。
-4. **首次配置**：复制 `assets/profile.example.json` 为工作目录 `profile.json`，初始化规则见 §0.1。
-5. **触发方式**：在宿主对话中描述 BOSS 直聘/打招呼/投递/筛岗等任务时加载本指令；也可以直接说「按 boss-job-apply 流程跑今日投递」。
-6. **浏览器环境**：使用宿主提供的浏览器自动化能力（内置浏览器、Playwright、浏览器 MCP 等均可）操作网页端；需保持 BOSS 网页登录态，离线或未登录先交本人扫码登录。
+3. **浏览器依赖（EGO Lite + ego-browser 技能，首次使用必须先完成）**：
+   - 从 EGO Lite 官网下载并安装浏览器：<https://lite.ego.app/>；完成首次启动引导，让 `ego-browser` CLI 注册到 PATH。
+   - 在当前 AI 编程工具的技能目录中安装并启用独立的 `ego-browser` 技能（目录名保持 `ego-browser`），刷新/重启宿主后确认技能可被调用。
+   - 就绪校验：先运行 `ego-browser skill` 查看浏览器使用指南；再运行 `ego-browser nodejs -e "console.log('ego-browser ready')"`，输出 `ego-browser ready` 才表示浏览器通道可用。
+   - 本技能只复用 EGO Lite 中已登录的 BOSS 会话；不要改用内置浏览器、无头浏览器、远程/云主机浏览器或其他未登录 Profile。详细步骤见 `references/ego-browser-setup.md`。
+4. **其他依赖**：Python 3；脚本仅用标准库；拍板表生成/解析需要 `openpyxl`（未安装时 `pip install openpyxl`）。
+5. **首次配置**：复制 `assets/profile.example.json` 为工作目录 `profile.json`，初始化规则见 §0.1。
+6. **触发方式**：在宿主对话中描述 BOSS 直聘/打招呼/投递/筛岗等任务时加载本指令；也可以直接说「按 boss-job-apply 流程跑今日投递」。
+7. **浏览器环境**：通过 `ego-browser` 技能调用 EGO Lite 操作网页端；需保持 BOSS 网页登录态，离线或未登录先交本人扫码登录。
 
 ## 技能结构
 
@@ -40,6 +45,7 @@ boss-job-apply/
 ├── references/
 │   ├── filters.md                   # 薪资口径、纳入原则、硬排除清单、复核清单、拍板协议、行动边界、打分启发式
 │   ├── pacing.md                    # 拟人操作节奏、会话节律、风控熔断与禁止项
+│   ├── ego-browser-setup.md         # EGO Lite 下载、ego-browser 技能装载与通道校验
 │   └── changelog.md                 # 各版本改动摘要，版本自检时按版本号提取
 └── scripts/
     ├── salary_match.py              # 单条薪资串与目标带是否有交集判定
@@ -71,7 +77,7 @@ boss-job-apply/
 
 ### 0. 打开浏览器与登录核验
 
-- 用宿主工具的浏览器自动化能力打开岗位页，导航到 BOSS 直聘求职者岗位页：
+- 先加载并使用 `ego-browser` 技能，在 EGO Lite 已登录 Profile 中打开岗位页，导航到 BOSS 直聘求职者岗位页：
   `https://www.zhipin.com/web/geek/jobs?city=<城市码>&query=<关键词>`（城市码填 `profile.json` 的 `city_code`；未知时从页面城市选择器读取）。
 - 登录核验：页面显示本人账号头像/昵称即为已登录；若跳到登录页、出现扫码、滑块或设备验证，停下手头操作交本人接管，不绕过、不尝试自动登录。**登录失效（`login_lost`）判定**：页面只剩「登录/注册」入口与扫码弹窗、列表区提示「没有更多职位，尝试登录查看全部职位」，即按掉登录处理；记 `risk_events.jsonl` 一条 `login_lost`（时间、触发前动作、页面原状），停机交本人重新扫码登录，核验回本人头像/昵称后再续跑，不刷新试探、不绕过。
 - 登录成功后回到岗位列表页，再开始后续流程；全程保持该浏览器标签会话，不另开爬虫或未公开接口。
@@ -172,7 +178,7 @@ python scripts/version_check.py
 
 **采集通道与节奏固化（2026-12-09 本人拍板，长期有效，别名 collect_profile_v1）**
 
-1. **只用本机 Chrome 已验证会话**：禁止改用内置浏览器/无头/远程通道跑主流程。内置浏览器为独立 profile、BOSS 侧未登录，登录新设备即引入「新设备+新指纹」风控面，不可为提速而换通道。会话失效（掉登录、弹验证）一律停机交本人。
+1. **只用 EGO Lite 已验证会话**：通过 `ego-browser` 技能复用本机 EGO Lite 中已登录 BOSS 的 Profile；禁止改用内置浏览器、无头浏览器、远程/云主机浏览器或其他未登录 Profile。切换新设备/新指纹会增加风控面，不可为提速而换通道。会话失效（掉登录、弹验证）一律停机交本人。
 2. **每词严格滚满 100 张（2026-12-09 本人拍板，替代早先「增量枯竭即停」口径）**：去重新增累计达到 100 即封口，标 `capped`；**未满 100 时，即使连续几屏已在库、增量趋零或出现反馈框，也不得判到底停止，须继续真实滚轮下滚**。只有列表物理到底（连续 2 次下滚各 1 屏无新增 eid、等足约 10 秒、滚动高度不再增长、已过反馈框）且池内确实不足 100，才记 `actual` 并写明实际总数与「池浅」原因；既未满 100 又未到物理到底记 `undercollected`，如实报数。**不得把「单屏无变化」「增量枯竭」写成到底。**
    - **判底取证强制留痕（2026-12-10 复盘补订）**：每词收口前 meta 必须记录 `viewport_clientWidth`（≥1000，否则标视口受限不采集）、`screens`（累计真实滚动屏数）、`eid_total`（去重新增累计）、`scroll_pct_end`、`height_grows`（两轮高度是否仍增长）、`bottom_label`；缺这些字段的「到底」结论视为无效，按 undercollected 回环补。
    - **假到底防误判**：累计 eid <100 且当前渲染卡 ≤ 一屏（8 张）时，禁止判 `actual`；必须先确认列表容器 `scrollPercent=100` 且高度两轮不再增长。一屏 4–8 卡即「两轮链接不变」，多为虚拟渲染卸载/容器未真正滚起的假到底，不得写成「池浅 8 卡」；反馈框出现不等于到底。
