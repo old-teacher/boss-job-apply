@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """采集节奏计划：按动作类型随机化停留时间，生成「读多少个岗位要看多久」的等待表。
 
-v1.8.0 只筛选模式：脚本只算采集侧节奏（浏览、翻页、读 JD、休息），不含任何打招呼等待，
-程序不发送消息。仅用标准库，节奏参数取 profile.json 的 pacing 块（缺省用内置推荐值），
-脚本只产出"该等多久"的建议表，真正的等待由宿主执行；不点页面、不改数据。
+自主招呼模式：脚本计算采集侧节奏与招呼前后/间隔建议（浏览、翻页、读 JD、休息、greet 停顿）。
+仅用标准库，节奏参数取 profile.json 的 pacing 块（缺省用内置推荐值）；
+脚本只产出“该等多久”的建议表，真正的等待与页面点击由宿主执行，脚本本身不点页面、不改数据。
 
 用法:
     python scripts/pacing_plan.py --cards 30
@@ -273,7 +273,7 @@ def build_plan(greets, pacing, ranges, start_time, seed, mode="conservative"):
 
 
 def build_collect_plan(cards, pacing, ranges, start_time, seed, mode=""):
-    """只筛选模式的采集节奏表：每张卡片 = 悬停→开详情→读 JD→回列表→读卡→滚动，偶发翻页。"""
+    """岗位处理节奏表：每张卡片 = 悬停→开详情→读 JD→回列表→读卡→滚动；招呼停顿按配置插入。"""
     rng = random.Random(seed) if seed is not None else random.Random()
     window_start, window_end = parse_hours(pacing.get("active_hours", "09:00-22:00"))
     ws, we = to_minutes(window_start), to_minutes(window_end)
@@ -354,13 +354,13 @@ def build_collect_plan(cards, pacing, ranges, start_time, seed, mode=""):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cards", type=int, default=0, help="计划处理的岗位条数（只筛选模式）")
+    ap.add_argument("--cards", type=int, default=0, help="计划处理的岗位条数")
     ap.add_argument("--greets", type=int, default=0, help="已废弃，等同 --cards，仅为兼容旧调用")
     ap.add_argument("--profile", default="", help="profile.json 路径，读取 pacing 块")
     ap.add_argument("--start-time", default="09:30", help="计划开始时刻 HH:MM，默认 09:30")
     ap.add_argument("--seed", type=int, default=None, help="随机种子，便于复现同一份节奏表")
     ap.add_argument("--action", default="", help="只查单个动作推荐停留区间，如 read_jd / open_detail")
-    ap.add_argument("--mode", default="", help="已废弃：只筛选模式不再分速度档位，传值将被忽略")
+    ap.add_argument("--mode", default="", help="已废弃：速度档位由 risk_guard / pacing 配置控制，传值将被忽略")
     a = ap.parse_args()
 
     pacing, ranges, _, mode = load_pacing(a.profile, a.mode)
